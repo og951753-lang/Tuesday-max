@@ -351,9 +351,10 @@ public class MainActivity extends Activity {
             openWeb("https://www.google.com/search?q=" + Uri.encode(query));
             reply = language.equals("hi") ? "इंटरनेट पर खोज रही हूँ।" : "Searching the web.";
         } else {
+            openWeb("https://www.google.com/search?q=" + Uri.encode(raw));
             reply = language.equals("hi")
-                    ? "मैंने सुना: " + raw + "। AI conversation अगली development stage में जोड़ी जाएगी।"
-                    : "I heard: " + raw + ". AI conversation will be added in the next development stage.";
+                    ? "इस सवाल का जवाब खोजने के लिए Google खोल रही हूँ।"
+                    : "I don't have an AI answer engine yet, so I'm searching the web for this.";
         }
         addLine("TUESDAY", reply);
         speak(reply);

@@ -16,6 +16,7 @@ import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -34,6 +35,7 @@ public class MainActivity extends Activity {
     private TextView conversation;
     private Button micButton;
     private Button languageButton;
+    private EditText messageInput;
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private boolean isListening = false;
@@ -143,6 +145,41 @@ public class MainActivity extends Activity {
         conversation.setPadding(dp(17), dp(17), dp(17), dp(17));
         scroll.addView(conversation);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        LinearLayout messageRow = new LinearLayout(this);
+        messageRow.setOrientation(LinearLayout.HORIZONTAL);
+        messageRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams messageRowParams =
+                new LinearLayout.LayoutParams(-1, dp(52));
+        messageRowParams.topMargin = dp(12);
+
+        messageInput = new EditText(this);
+        messageInput.setSingleLine(true);
+        messageInput.setTextColor(Color.WHITE);
+        messageInput.setHintTextColor(muted);
+        messageInput.setHint("Type a message…");
+        messageInput.setTextSize(14);
+        messageInput.setPadding(dp(14), 0, dp(10), 0);
+        messageInput.setBackground(roundRect(panel, dp(14)));
+        messageRow.addView(messageInput, new LinearLayout.LayoutParams(0, -1, 1));
+
+        Button sendButton = new Button(this);
+        sendButton.setText("SEND");
+        sendButton.setTextColor(background);
+        sendButton.setTextSize(12);
+        sendButton.setTypeface(Typeface.DEFAULT_BOLD);
+        sendButton.setAllCaps(false);
+        sendButton.setBackground(roundRect(accent, dp(14)));
+        LinearLayout.LayoutParams sendParams =
+                new LinearLayout.LayoutParams(dp(76), -1);
+        sendParams.leftMargin = dp(8);
+        messageRow.addView(sendButton, sendParams);
+        sendButton.setOnClickListener(v -> sendTypedMessage());
+        messageInput.setOnEditorActionListener((v, actionId, event) -> {
+            sendTypedMessage();
+            return true;
+        });
+        root.addView(messageRow, messageRowParams);
 
         TextView prompt = new TextView(this);
         prompt.setText("TAP BELOW AND START SPEAKING");
@@ -279,6 +316,16 @@ public class MainActivity extends Activity {
             }
         }
         setStatus("READY • I DIDN'T CATCH THAT");
+    }
+
+    private void sendTypedMessage() {
+        if (messageInput == null) return;
+        String message = messageInput.getText().toString().trim();
+        if (message.isEmpty()) return;
+        messageInput.setText("");
+        addLine("YOU", message);
+        handleCommand(message);
+        setStatus("READY • MESSAGE PROCESSED");
     }
 
     private void handleCommand(String raw) {
